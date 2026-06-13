@@ -1,0 +1,24 @@
+{% extends "layout.html" %}
+{% block content %}
+<div class="login-page">
+    <div class="login-card">
+        <div class="login-logo">MY</div>
+        <h2>Iniciar sesion</h2>
+        <p>Ingrese sus credenciales para acceder al sistema</p>
+        <form method="post">
+            <label>
+                Usuario
+                <input type="text" name="username" required placeholder="ej. admin" autofocus>
+            </label>
+            <label>
+                Contrasena
+                <input type="password" name="password" required placeholder="••••••">
+            </label>
+            <button class="button" type="submit">Ingresar al sistema</button>
+        </form>
+        <div class="login-footer">
+            Usuario por defecto: <strong>admin</strong> / <strong>admin123</strong>
+        </div>
+    </div>
+</div>
+{% endblock %}

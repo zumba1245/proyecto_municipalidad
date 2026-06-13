@@ -1,0 +1,66 @@
+{% extends "layout.html" %}
+{% block content %}
+<section class="card" style="max-width:700px;margin:0 auto;">
+    <h2>Registrar tramite - Ciudadano</h2>
+    <p>Complete sus datos y los del tramite. El sistema evaluara automaticamente el riesgo de retraso.</p>
+
+    <form method="post" class="form-grid">
+        <h3>Sus datos</h3>
+        <label>DNI
+            <input type="text" name="dni" required placeholder="Ej. 71234567">
+        </label>
+        <label>Nombres y apellidos
+            <input type="text" name="nombres" required placeholder="Ej. Juan Perez Silva">
+        </label>
+        <label>Telefono
+            <input type="text" name="telefono" placeholder="Ej. 999999999">
+        </label>
+        <label>Correo
+            <input type="email" name="correo" placeholder="ciudadano@correo.com">
+        </label>
+        <label class="full">Direccion
+            <input type="text" name="direccion" placeholder="Su direccion">
+        </label>
+
+        <h3>Datos del tramite</h3>
+        <label>Tipo de tramite
+            <select name="tipo_tramite" required>
+                {% for item in tipos_tramite %}
+                    <option value="{{ item }}">{{ item }}</option>
+                {% endfor %}
+            </select>
+        </label>
+        <label>Area responsable
+            <select name="area" required>
+                {% for item in areas %}
+                    <option value="{{ item }}">{{ item }}</option>
+                {% endfor %}
+            </select>
+        </label>
+        <label>Documentos completos
+            <select name="documentos_completos" required>
+                <option value="Si">Si</option>
+                <option value="No">No</option>
+            </select>
+        </label>
+        <label>Carga del area
+            <select name="carga_area" required>
+                {% for item in cargas %}
+                    <option value="{{ item }}">{{ item }}</option>
+                {% endfor %}
+            </select>
+        </label>
+        <label>Numero de derivaciones
+            <input type="number" name="num_derivaciones" min="1" max="10" value="1" required>
+        </label>
+        <label>Dias transcurridos
+            <input type="number" name="dias_transcurridos" min="0" max="100" value="1" required>
+        </label>
+
+        <div class="full actions">
+            <button class="button" type="submit">Registrar tramite</button>
+            <a class="button secondary" href="{{ url_for('consulta_ciudadano') }}">Consultar tramite</a>
+        </div>
+    </form>
+</section>
+{% endblock %}

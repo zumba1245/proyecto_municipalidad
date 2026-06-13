@@ -1,0 +1,53 @@
+{% extends "layout.html" %}
+{% block content %}
+<section class="card">
+    <h2>Configuracion del sistema</h2>
+    <p>Administre los tipos de tramite y areas disponibles.</p>
+</section>
+
+<div class="report-grid">
+    <section class="card">
+        <h3>Tipos de tramite</h3>
+        <form method="post" action="{{ url_for('nuevo_tipo_tramite') }}" style="display:flex;gap:8px;margin-bottom:12px;">
+            <input type="text" name="nombre" placeholder="Nuevo tipo..." required style="flex:1;">
+            <button class="button small" type="submit">Agregar</button>
+        </form>
+        <table>
+            {% for t in tipos %}
+            <tr>
+                <td>{{ t.nombre }}</td>
+                <td>
+                    <form method="post" action="{{ url_for('toggle_tipo_tramite', id=t.id) }}">
+                        <button class="button small" style="background:{{ 'var(--success)' if t.activo else 'var(--danger)' }};">
+                            {{ 'Activo' if t.activo else 'Inactivo' }}
+                        </button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </table>
+    </section>
+
+    <section class="card">
+        <h3>Areas</h3>
+        <form method="post" action="{{ url_for('nueva_area') }}" style="display:flex;gap:8px;margin-bottom:12px;">
+            <input type="text" name="nombre" placeholder="Nueva area..." required style="flex:1;">
+            <button class="button small" type="submit">Agregar</button>
+        </form>
+        <table>
+            {% for a in areas %}
+            <tr>
+                <td>{{ a.nombre }}</td>
+                <td>
+                    <form method="post" action="{{ url_for('toggle_area', id=a.id) }}">
+                        <button class="button small" style="background:{{ 'var(--success)' if a.activo else 'var(--danger)' }};">
+                            {{ 'Activo' if a.activo else 'Inactivo' }}
+                        </button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </table>
+    </section>
+</div>
+{% endblock %}

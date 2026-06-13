@@ -1,0 +1,174 @@
+{% extends "layout.html" %}
+{% block content %}
+<section class="card">
+    <div class="section-header">
+        <div>
+            <h2>Detalle del tramite {{ tramite.codigo }}</h2>
+            <p>Seguimiento del expediente y resultado del modelo predictivo.</p>
+        </div>
+        <a class="button secondary" href="{{ url_for('tramite_pdf', tramite_id=tramite.id) }}" target="_blank">PDF</a>
+        <a class="button secondary" href="{{ url_for('index') }}">Volver</a>
+        {% if rol in ['admin', 'mesa_partes'] %}
+        <a class="button" href="{{ url_for('editar_tramite', tramite_id=tramite.id) }}">Editar</a>
+        {% endif %}
+        {% if rol == 'admin' %}
+        <form method="post" action="{{ url_for('eliminar_tramite', tramite_id=tramite.id) }}" onsubmit="return confirm('Eliminar tramite {{ tramite.codigo }}? Esta accion no se puede deshacer.');" style="margin:0;display:inline;">
+            <button type="submit" class="button secondary" style="background:var(--danger);color:white;">Eliminar</button>
+        </form>
+        {% endif %}
+    </div>
+
+    <div class="detail-grid">
+        <div>
+            <h3>Ciudadano</h3>
+            <p><strong>DNI:</strong> {{ tramite.dni }}</p>
+            <p><strong>Nombres:</strong> {{ tramite.nombres }}</p>
+            <p><strong>Telefono:</strong> {{ tramite.telefono or '-' }}</p>
+            <p><strong>Correo:</strong> {{ tramite.correo or '-' }}</p>
+        </div>
+        <div>
+            <h3>Tramite</h3>
+            <p><strong>Tipo:</strong> {{ tramite.tipo_tramite }}</p>
+            <p><strong>Area:</strong> {{ tramite.area }}</p>
+            <p><strong>Estado:</strong> <span class="badge estado-{{ tramite.estado|lower|replace(' ', '-') }}">{{ tramite.estado }}</span></p>
+            <p><strong>Fecha:</strong> {{ tramite.fecha_registro }}</p>
+        </div>
+        <div>
+            <h3>Prediccion ML</h3>
+            <p><strong>Riesgo:</strong> <span class="badge riesgo-{{ tramite.riesgo_retraso|lower }}">{{ tramite.riesgo_retraso }}</span></p>
+            <p><strong>Probabilidad:</strong> {{ '%.2f'|format(tramite.probabilidad * 100) }}%</p>
+            <p><strong>Prioridad:</strong> {{ tramite.prioridad }}</p>
+            <p><strong>Documentos completos:</strong> {{ tramite.documentos_completos }}</p>
+            <p><strong>Fecha limite:</strong> {{ tramite.fecha_limite or 'No definida' }}</p>
+            <p><strong>Veces observado:</strong> {{ veces_observado }}</p>
+            {% if tramite.fecha_finalizacion %}
+            <p><strong>Finalizado:</strong> {{ tramite.fecha_finalizacion }}</p>
+            <p><strong>Tiempo atencion:</strong> {{ tramite.dias_atencion }} dia(s)</p>
+            {% endif %}
+            {% if satisfaccion %}
+            <p><strong>Evaluacion:</strong> {{ satisfaccion.puntuacion }}/5
+                {% if satisfaccion.comentario %} - {{ satisfaccion.comentario }}{% endif %}
+            </p>
+            {% elif tramite.estado in ['Finalizado', 'Aprobado', 'Rechazado', 'Vencido'] %}
+            <p><a href="{{ url_for('satisfaccion', tramite_id=tramite.id) }}">Evaluar atencion</a></p>
+            {% endif %}
+        </div>
+    </div>
+</section>
+
+{% if rol in ['admin', 'mesa_partes'] and tramite.estado in ['Registrado', 'Observado'] %}
+<section class="card">
+    <h2>Derivar tramite a otra area</h2>
+    <form method="post" action="{{ url_for('derivar_tramite', tramite_id=tramite.id) }}" class="form-grid">
+        <label>Area destino
+            <select name="area_destino" required>
+                {% for a in areas %}
+                <option value="{{ a }}" {% if a == tramite.area %}selected{% endif %}>{{ a }}</option>
+                {% endfor %}
+            </select>
+        </label>
+        <label class="full">Comentario
+            <textarea name="comentario" rows="2" placeholder="Motivo de la derivacion..."></textarea>
+        </label>
+        <div class="full actions">
+            <button class="button" type="submit">Derivar</button>
+        </div>
+    </form>
+</section>
+{% endif %}
+
+{% if rol in ['admin', 'mesa_partes', 'trabajador_area'] %}
+<section class="card">
+    <h2>Cambiar estado del tramite</h2>
+    <form method="post" action="{{ url_for('cambiar_estado', tramite_id=tramite.id) }}" class="form-grid">
+        <label>Nuevo estado
+            <select name="estado" required>
+                {% for item in estados %}
+                    <option value="{{ item }}" {% if item == tramite.estado %}selected{% endif %}>{{ item }}</option>
+                {% endfor %}
+            </select>
+        </label>
+        <label class="full">Comentario u observacion
+            <textarea name="comentario" rows="3" placeholder="Ej. Falta adjuntar copia de DNI.">{{ tramite.observaciones or '' }}</textarea>
+        </label>
+        <div class="full actions">
+            <button class="button" type="submit">Actualizar estado</button>
+        </div>
+    </form>
+</section>
+{% endif %}
+
+<section class="card">
+    <h2>Documentos adjuntos</h2>
+    {% if documentos %}
+    <ul>
+        {% for d in documentos %}
+        <li>
+            <a href="{{ url_for('static', filename=d.ruta_archivo.replace('static/', '')) }}" target="_blank">
+                {{ d.nombre_archivo }}
+            </a>
+            <small>({{ d.fecha_subida }})</small>
+        </li>
+        {% endfor %}
+    </ul>
+    {% else %}
+    <p>No hay documentos adjuntos.</p>
+    {% endif %}
+
+    <form method="post" action="{{ url_for('subir_documento', tramite_id=tramite.id) }}" enctype="multipart/form-data" style="margin-top:12px;">
+        <label>Adjuntar documento
+            <input type="file" name="archivo" required>
+        </label>
+        <button class="button small" type="submit" style="margin-top:8px;">Subir</button>
+    </form>
+</section>
+
+<section class="card">
+    <div class="section-header">
+        <h2>Notificaciones al ciudadano</h2>
+        {% if notificaciones %}
+        <form method="post" action="{{ url_for('marcar_todas_leidas', tramite_id=tramite.id) }}">
+            <button class="button secondary" type="submit">Marcar todas como leidas</button>
+        </form>
+        {% endif %}
+    </div>
+    {% if notificaciones %}
+        <div class="notif-list">
+            {% for n in notificaciones %}
+            <div class="notif-item {% if not n.leida %}notif-no-leida{% endif %}">
+                <div class="notif-content">
+                    <p>{{ n.mensaje }}</p>
+                    <small>{{ n.fecha }}</small>
+                </div>
+                {% if not n.leida %}
+                <form method="post" action="{{ url_for('marcar_notificacion_leida', notif_id=n.id) }}" class="notif-action">
+                    <button class="button small" type="submit">Marcar leida</button>
+                </form>
+                {% else %}
+                <span class="notif-leida-badge">Leida</span>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <p>No hay notificaciones para este tramite.</p>
+    {% endif %}
+</section>
+
+<section class="card">
+    <h2>Historial del tramite</h2>
+    {% if historial %}
+        <ul class="timeline">
+            {% for h in historial %}
+            <li>
+                <strong>{{ h.fecha }}</strong><br>
+                Estado: {{ h.estado_anterior or 'Inicio' }} &rarr; {{ h.estado_nuevo }}<br>
+                <small>{{ h.comentario or 'Sin comentario' }}</small>
+            </li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p>No hay historial.</p>
+    {% endif %}
+</section>
+{% endblock %}

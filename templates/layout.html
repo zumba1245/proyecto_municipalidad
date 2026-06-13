@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ title or 'Municipalidad de Yau - Sistema ML' }}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+    <script>
+        (function() {
+            var theme = localStorage.getItem('theme');
+            if (!theme) {
+                theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+            }
+            document.documentElement.setAttribute('data-theme', theme);
+        })();
+    </script>
+</head>
+<body>
+    <header class="topbar">
+        <div class="topbar-brand">
+            <div class="topbar-brand-icon">MY</div>
+            <div>
+                <h1>Sistema de Tramites</h1>
+                <small>Municipalidad Provincial de Yau</small>
+            </div>
+        </div>
+        <nav>
+            {% if sesion.user_id %}
+                <a href="{{ url_for('index') }}">Inicio</a>
+                <a href="{{ url_for('registrar') }}">Registrar</a>
+                <a href="{{ url_for('reportes') }}">Reportes</a>
+                <a href="{{ url_for('dashboard') }}">Dashboard</a>
+                {% if sesion.rol == 'admin' %}
+                    <a href="{{ url_for('listar_usuarios') }}">Usuarios</a>
+                    <a href="{{ url_for('configuracion') }}">Configurar</a>
+                {% endif %}
+                <a href="{{ url_for('reportes') }}" class="notif-nav-link">
+                    Alertas
+                    {% if notificaciones_no_leidas > 0 %}
+                        <span class="notif-badge">{{ notificaciones_no_leidas }}</span>
+                    {% endif %}
+                </a>
+                <a href="{{ url_for('perfil') }}">{{ sesion.nombres or sesion.username }}</a>
+                <a href="{{ url_for('logout') }}" style="color:var(--danger);">Salir</a>
+            {% else %}
+                <a href="{{ url_for('login') }}">Ingresar</a>
+                <a href="{{ url_for('consulta_ciudadano') }}">Consultar DNI</a>
+                <a href="{{ url_for('registrar_ciudadano') }}">Registrar tramite</a>
+            {% endif %}
+            <button class="theme-toggle" onclick="toggleTheme()" title="Cambiar tema" aria-label="Cambiar tema">
+                <span id="themeIcon">🌙</span>
+                <span class="theme-toggle-label" id="themeLabel">Oscuro</span>
+            </button>
+        </nav>
+    </header>
+
+    <main class="container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert {{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+    </main>
+
+    <script>
+        function toggleTheme() {
+            var html = document.documentElement;
+            var current = html.getAttribute('data-theme');
+            var next = current === 'dark' ? 'light' : 'dark';
+            html.setAttribute('data-theme', next);
+            localStorage.setItem('theme', next);
+            document.getElementById('themeIcon').textContent = next === 'dark' ? '☀️' : '🌙';
+            document.getElementById('themeLabel').textContent = next === 'dark' ? 'Claro' : 'Oscuro';
+        }
+
+        (function() {
+            var theme = document.documentElement.getAttribute('data-theme');
+            document.getElementById('themeIcon').textContent = theme === 'dark' ? '☀️' : '🌙';
+            document.getElementById('themeLabel').textContent = theme === 'dark' ? 'Claro' : 'Oscuro';
+        })();
+    </script>
+</body>
+</html>

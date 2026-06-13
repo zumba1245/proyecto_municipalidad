@@ -1,0 +1,36 @@
+{% extends "layout.html" %}
+{% block content %}
+<section class="card" style="max-width:500px;margin:0 auto;">
+    <h2>{% if usuario %}Editar usuario{% else %}Nuevo usuario{% endif %}</h2>
+    <form method="post">
+        <label>Username
+            <input type="text" name="username" value="{{ usuario.username if usuario else '' }}" {% if usuario %}disabled{% endif %} required>
+        </label>
+        <label>Contrasena {% if usuario %}(dejar vacio para mantener){% endif %}
+            <input type="password" name="password" placeholder="••••••" {% if not usuario %}required{% endif %}>
+        </label>
+        <label>Rol
+            <select name="rol" required>
+                {% for r in roles %}
+                <option value="{{ r }}" {% if usuario and usuario.rol == r %}selected{% endif %}>{{ r }}</option>
+                {% endfor %}
+            </select>
+        </label>
+        <label>Nombres
+            <input type="text" name="nombres" value="{{ usuario.nombres or '' }}">
+        </label>
+        <label>DNI (solo para ciudadano)
+            <input type="text" name="dni" value="{{ usuario.dni or '' }}">
+        </label>
+        {% if usuario %}
+        <label>
+            <input type="checkbox" name="activo" {% if usuario.activo %}checked{% endif %}> Usuario activo
+        </label>
+        {% endif %}
+        <div class="actions" style="margin-top:16px;">
+            <button class="button" type="submit">Guardar</button>
+            <a class="button secondary" href="{{ url_for('listar_usuarios') }}">Cancelar</a>
+        </div>
+    </form>
+</section>
+{% endblock %}

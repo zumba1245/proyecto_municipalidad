@@ -1,0 +1,51 @@
+{% extends "layout.html" %}
+{% block content %}
+<section class="card" style="max-width:500px;margin:0 auto;">
+    <h2>Consultar tramite por DNI</h2>
+    <p>Ingrese su numero de DNI para consultar el estado de sus tramites.</p>
+    <form method="post">
+        <label>DNI
+            <input type="text" name="dni" value="{{ dni }}" required placeholder="Ej. 71234567">
+        </label>
+        <div class="actions" style="margin-top:16px;">
+            <button class="button" type="submit">Consultar</button>
+        </div>
+    </form>
+</section>
+
+{% if resultados %}
+<section class="card">
+    <h2>Resultados</h2>
+    <div class="table-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th>Codigo</th>
+                    <th>Ciudadano</th>
+                    <th>Tipo</th>
+                    <th>Area</th>
+                    <th>Riesgo</th>
+                    <th>Estado</th>
+                    <th>Prioridad</th>
+                    <th>Fecha</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for t in resultados %}
+                <tr>
+                    <td>{{ t.codigo }}</td>
+                    <td>{{ t.nombres }}</td>
+                    <td>{{ t.tipo_tramite }}</td>
+                    <td>{{ t.area }}</td>
+                    <td><span class="badge riesgo-{{ t.riesgo_retraso|lower }}">{{ t.riesgo_retraso }}</span></td>
+                    <td><span class="badge estado-{{ t.estado|lower|replace(' ', '-') }}">{{ t.estado }}</span></td>
+                    <td>{% if t.prioridad == 'Alta' %}Alta{% elif t.prioridad == 'Media' %}Media{% else %}Baja{% endif %}</td>
+                    <td>{{ t.fecha_registro }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endif %}
+{% endblock %}

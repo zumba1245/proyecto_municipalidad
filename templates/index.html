@@ -1,0 +1,182 @@
+{% extends "layout.html" %}
+{% block content %}
+
+{# ─── Stats bar ─── #}
+{% set total_pagina = tramites|length %}
+{% set altos = tramites|selectattr('riesgo_retraso', 'equalto', 'Alto')|list|length %}
+{% set medios = tramites|selectattr('riesgo_retraso', 'equalto', 'Medio')|list|length %}
+{% set bajos = tramites|selectattr('riesgo_retraso', 'equalto', 'Bajo')|list|length %}
+{% set pendientes = tramites|selectattr('estado', 'ne', 'Finalizado')|selectattr('estado', 'ne', 'Aprobado')|selectattr('estado', 'ne', 'Rechazado')|selectattr('estado', 'ne', 'Vencido')|list|length %}
+
+<div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:20px;">
+    <div class="kpi-card" style="padding:14px 18px;flex:1;min-width:100px;">
+        <div class="kpi-label">Total</div>
+        <div class="kpi-value" style="font-size:24px;">{{ total if total is defined else total_pagina }}</div>
+    </div>
+    <div class="kpi-card" style="padding:14px 18px;flex:1;min-width:100px;border-top-color:var(--danger);">
+        <div class="kpi-label">Alto riesgo</div>
+        <div class="kpi-value" style="font-size:24px;color:var(--danger);">{{ altos }}</div>
+    </div>
+    <div class="kpi-card" style="padding:14px 18px;flex:1;min-width:100px;border-top-color:var(--warning);">
+        <div class="kpi-label">Riesgo medio</div>
+        <div class="kpi-value" style="font-size:24px;color:var(--warning);">{{ medios }}</div>
+    </div>
+    <div class="kpi-card" style="padding:14px 18px;flex:1;min-width:100px;border-top-color:var(--success);">
+        <div class="kpi-label">Bajo riesgo</div>
+        <div class="kpi-value" style="font-size:24px;color:var(--success);">{{ bajos }}</div>
+    </div>
+    <div class="kpi-card" style="padding:14px 18px;flex:1;min-width:100px;border-top-color:#5f6368;">
+        <div class="kpi-label">Pendientes</div>
+        <div class="kpi-value" style="font-size:24px;">{{ pendientes }}</div>
+    </div>
+</div>
+
+<section class="card">
+    <div class="section-header">
+        <div>
+            <h2>
+                {% if rol == 'admin' %}Todos los tramites
+                {% elif rol == 'mesa_partes' %}Bandeja - Mesa de Partes
+                {% elif rol == 'trabajador_area' %}Mis tramites
+                {% elif rol == 'ciudadano' %}Mis tramites
+                {% else %}Tramites
+                {% endif %}
+            </h2>
+            <p>Expedientes registrados y evaluados por el modelo de Machine Learning.</p>
+        </div>
+        {% if rol in ['admin', 'mesa_partes'] %}
+        <a class="button" href="{{ url_for('registrar') }}">+ Nuevo tramite</a>
+        {% endif %}
+    </div>
+
+    {# ─── Search bar ─── #}
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px;padding:12px 0;border-bottom:1px solid var(--border);">
+        <input type="text" id="filtroBusqueda" placeholder="Buscar por codigo, ciudadano o tipo..." style="flex:1;min-width:200px;margin:0;" oninput="filtrarTabla()">
+        <select id="filtroRiesgo" style="width:auto;margin:0;" onchange="filtrarTabla()">
+            <option value="">Todos los riesgos</option>
+            <option value="Alto">Alto</option>
+            <option value="Medio">Medio</option>
+            <option value="Bajo">Bajo</option>
+        </select>
+        <select id="filtroEstado" style="width:auto;margin:0;" onchange="filtrarTabla()">
+            <option value="">Todos los estados</option>
+            <option value="Registrado">Registrado</option>
+            <option value="En revision">En revision</option>
+            <option value="Derivado">Derivado</option>
+            <option value="Observado">Observado</option>
+            <option value="En proceso">En proceso</option>
+            <option value="Aprobado">Aprobado</option>
+            <option value="Rechazado">Rechazado</option>
+            <option value="Finalizado">Finalizado</option>
+            <option value="Vencido">Vencido</option>
+        </select>
+    </div>
+
+    {% if tramites %}
+    <div class="table-wrapper">
+        <table id="tablaTramites">
+            <thead>
+                <tr>
+                    <th>Codigo</th>
+                    <th>Ciudadano</th>
+                    <th>Tipo</th>
+                    <th>Area</th>
+                    <th>Riesgo</th>
+                    <th>Prioridad</th>
+                    <th>Estado</th>
+                    <th>Registro</th>
+                    <th style="width:140px;">Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for t in tramites %}
+                {% set hoy = None %}
+                <tr data-riesgo="{{ t.riesgo_retraso }}" data-estado="{{ t.estado }}">
+                    <td><a href="{{ url_for('detalle_tramite', tramite_id=t.id) }}" style="font-family:monospace;font-size:13px;">{{ t.codigo }}</a></td>
+                    <td><strong>{{ t.nombres }}</strong></td>
+                    <td>{{ t.tipo_tramite }}</td>
+                    <td>{{ t.area }}</td>
+                    <td><span class="badge riesgo-{{ t.riesgo_retraso|lower }}">{{ t.riesgo_retraso }}</span></td>
+                    <td>
+                        {% if t.prioridad == 'Alta' %}
+                        <span style="color:var(--danger);font-weight:700;">Alta</span>
+                        {% elif t.prioridad == 'Media' %}
+                        <span style="color:var(--warning);font-weight:600;">Media</span>
+                        {% else %}
+                        <span style="color:var(--text-secondary);">Baja</span>
+                        {% endif %}
+                    </td>
+                    <td><span class="badge estado-{{ t.estado|lower|replace(' ', '-') }}">{{ t.estado }}</span></td>
+                    <td style="font-size:13px;color:var(--text-secondary);white-space:nowrap;">
+                        {{ t.fecha_registro[:10] if t.fecha_registro else '-' }}
+                        {% if t.estado not in ('Finalizado','Aprobado','Rechazado','Vencido') and t.fecha_limite %}
+                            {% set dias_restantes = (t.fecha_limite[:10] if t.fecha_limite else '') %}
+                            <br><span style="font-size:11px;color:var(--danger);font-weight:600;">Vence: {{ t.fecha_limite[:10] }}</span>
+                        {% endif %}
+                    </td>
+                    <td style="display:flex;gap:4px;flex-wrap:nowrap;">
+                        <a href="{{ url_for('detalle_tramite', tramite_id=t.id) }}" class="button small secondary" style="white-space:nowrap;">Ver</a>
+                        {% if rol == 'admin' %}
+                        <form method="post" action="{{ url_for('eliminar_tramite', tramite_id=t.id) }}" onsubmit="return confirm('Eliminar tramite {{ t.codigo }}? Esta accion no se puede deshacer.');" style="margin:0;">
+                            <button type="submit" class="button small" style="background:var(--danger);">Eliminar</button>
+                        </form>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {# ─── Pagination ─── #}
+    {% if total_pages and total_pages > 1 %}
+    <div style="display:flex;justify-content:center;align-items:center;gap:6px;margin-top:20px;flex-wrap:wrap;">
+        {% if page > 1 %}
+        <a href="?page={{ page - 1 }}" class="button secondary small">&laquo; Anterior</a>
+        {% endif %}
+        {% for p in range(1, total_pages + 1) %}
+            {% if p == page %}
+            <span style="padding:6px 14px;background:var(--primary);color:white;border-radius:8px;font-weight:600;font-size:13px;">{{ p }}</span>
+            {% elif p == 1 or p == total_pages or (p >= page - 2 and p <= page + 2) %}
+            <a href="?page={{ p }}" style="padding:6px 14px;border:1px solid var(--border);border-radius:8px;text-decoration:none;color:var(--text);font-size:13px;">{{ p }}</a>
+            {% elif p == page - 3 or p == page + 3 %}
+            <span style="padding:6px 4px;color:var(--text-secondary);">...</span>
+            {% endif %}
+        {% endfor %}
+        {% if page < total_pages %}
+        <a href="?page={{ page + 1 }}" class="button secondary small">Siguiente &raquo;</a>
+        {% endif %}
+        <span style="font-size:12px;color:var(--text-secondary);margin-left:8px;">{{ page }} / {{ total_pages }}</span>
+    </div>
+    {% endif %}
+    {% else %}
+        <div style="text-align:center;padding:40px 0;color:var(--text-secondary);">
+            <p style="font-size:16px;margin:0 0 8px;">No hay tramites disponibles</p>
+            {% if rol in ['admin', 'mesa_partes'] %}
+            <a href="{{ url_for('registrar') }}" class="button">Registrar primer tramite</a>
+            {% endif %}
+        </div>
+    {% endif %}
+</section>
+
+<script>
+function filtrarTabla() {
+    var busqueda = document.getElementById('filtroBusqueda').value.toLowerCase();
+    var riesgo = document.getElementById('filtroRiesgo').value;
+    var estado = document.getElementById('filtroEstado').value;
+    var filas = document.querySelectorAll('#tablaTramites tbody tr');
+
+    filas.forEach(function(fila) {
+        var texto = fila.textContent.toLowerCase();
+        var filaRiesgo = fila.getAttribute('data-riesgo');
+        var filaEstado = fila.getAttribute('data-estado');
+
+        var coincideBusqueda = !busqueda || texto.indexOf(busqueda) > -1;
+        var coincideRiesgo = !riesgo || filaRiesgo === riesgo;
+        var coincideEstado = !estado || filaEstado === estado;
+
+        fila.style.display = (coincideBusqueda && coincideRiesgo && coincideEstado) ? '' : 'none';
+    });
+}
+</script>
+{% endblock %}

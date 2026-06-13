@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Municipalidad Provincial de Yau - Sistema de Tramites</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+    <script>
+        (function() {
+            var theme = localStorage.getItem('theme');
+            if (!theme) {
+                theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+            }
+            document.documentElement.setAttribute('data-theme', theme);
+        })();
+    </script>
+    <style>
+        .landing-header {
+            background: linear-gradient(135deg, #1a73e8 0%, #1557b0 100%);
+            color: white;
+            padding: 60px 24px 80px;
+            text-align: center;
+        }
+        .landing-header h1 { font-size: 42px; margin: 0 0 8px; font-weight: 700; }
+        .landing-header p { font-size: 18px; opacity: .9; margin: 0 0 32px; max-width: 600px; margin-left: auto; margin-right: auto; }
+        .landing-buttons { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+        .landing-buttons .button { padding: 14px 28px; font-size: 16px; border-radius: 10px; }
+        .landing-buttons .button-outline {
+            background: transparent; border: 2px solid white; color: white;
+        }
+        .landing-buttons .button-outline:hover { background: rgba(255,255,255,.15); }
+
+        .landing-features {
+            max-width: 1100px; margin: -40px auto 0; padding: 0 24px;
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px;
+        }
+        .feature-card {
+            background: white; border-radius: 14px; padding: 28px; box-shadow: var(--shadow-lg);
+            text-align: center;
+        }
+        .feature-icon {
+            width: 56px; height: 56px; border-radius: 14px;
+            display: flex; align-items: center; justify-content: center;
+            margin: 0 auto 16px; font-size: 24px; font-weight: 700;
+        }
+        .feature-card h3 { margin: 0 0 6px; font-size: 18px; }
+        .feature-card p { margin: 0; color: var(--text-secondary); font-size: 14px; line-height: 1.6; }
+
+        .landing-section { max-width: 1100px; margin: 60px auto; padding: 0 24px; text-align: center; }
+        .landing-section h2 { font-size: 28px; margin: 0 0 12px; }
+        .landing-section > p { color: var(--text-secondary); font-size: 16px; max-width: 600px; margin: 0 auto 32px; }
+
+        .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; text-align: left; }
+        .step { display: flex; gap: 16px; align-items: flex-start; }
+        .step-num {
+            width: 36px; height: 36px; border-radius: 50%; background: var(--primary-light);
+            color: var(--primary); font-weight: 700; font-size: 16px;
+            display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+        }
+        .step h4 { margin: 0 0 4px; font-size: 15px; }
+        .step p { margin: 0; color: var(--text-secondary); font-size: 13px; }
+
+        .landing-footer {
+            border-top: 1px solid var(--border); padding: 24px;
+            text-align: center; color: var(--text-secondary); font-size: 13px;
+        }
+    </style>
+</head>
+<body>
+    <div class="landing-header">
+        <div style="display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:24px;">
+            <div style="width:48px;height:48px;background:rgba(255,255,255,.2);border-radius:12px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:20px;">MY</div>
+            <div style="text-align:left;">
+                <div style="font-size:14px;font-weight:600;">Municipalidad Provincial de Yau</div>
+                <div style="font-size:12px;opacity:.8;">Gestion de Tramites con Machine Learning</div>
+            </div>
+        </div>
+        <h1>Tramites municipales mas rapidos y transparentes</h1>
+        <p>Registre su tramite en linea, consulte el estado de su expediente y reciba notificaciones automaticas. Un sistema inteligente prioriza los casos mas urgentes.</p>
+        <div class="landing-buttons">
+            <a href="{{ url_for('login') }}" class="button" style="background:white;color:#1a73e8;">Ingresar al sistema</a>
+            <a href="{{ url_for('registrar_ciudadano') }}" class="button button-outline">Registrar tramite</a>
+            <a href="{{ url_for('consulta_ciudadano') }}" class="button button-outline">Consultar por DNI</a>
+        </div>
+    </div>
+
+    <div class="landing-features">
+        <div class="feature-card">
+            <div class="feature-icon" style="background:#e8f0fe;color:#1a73e8;">ML</div>
+            <h3>Priorizacion inteligente</h3>
+            <p>Un modelo de Machine Learning analiza cada tramite y predice el riesgo de retraso para asignar prioridad automaticamente.</p>
+        </div>
+        <div class="feature-card">
+            <div class="feature-icon" style="background:#e6f4ea;color:#1e8e3e;">R</div>
+            <h3>Registro en linea</h3>
+            <p>Los ciudadanos pueden registrar sus tramites desde cualquier dispositivo sin necesidad de hacer colas.</p>
+        </div>
+        <div class="feature-card">
+            <div class="feature-icon" style="background:#fef7e0;color:#e37400;">N</div>
+            <h3>Notificaciones automaticas</h3>
+            <p>El sistema informa al ciudadano cada cambio de estado, manteniendo total transparencia sobre su expediente.</p>
+        </div>
+    </div>
+
+    <div class="landing-section">
+        <h2>Como funciona</h2>
+        <p>Cuatro pasos simples para realizar su tramite municipal</p>
+        <div class="steps">
+            <div class="step">
+                <div class="step-num">1</div>
+                <div>
+                    <h4>Registre su solicitud</h4>
+                    <p>Complete el formulario con sus datos y el tipo de tramite que necesita.</p>
+                </div>
+            </div>
+            <div class="step">
+                <div class="step-num">2</div>
+                <div>
+                    <h4>Evaluacion inteligente</h4>
+                    <p>El sistema analiza la informacion y determina el nivel de riesgo y prioridad.</p>
+                </div>
+            </div>
+            <div class="step">
+                <div class="step-num">3</div>
+                <div>
+                    <h4>Seguimiento en linea</h4>
+                    <p>Consulte el estado de su tramite en cualquier momento con su numero de DNI.</p>
+                </div>
+            </div>
+            <div class="step">
+                <div class="step-num">4</div>
+                <div>
+                    <h4>Notificaciones</h4>
+                    <p>Reciba alertas automaticas cuando su tramite cambie de estado o necesite atencion.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="landing-section" style="background:var(--bg-alt);border-radius:20px;padding:48px 24px;">
+        <h2>¿Eres trabajador municipal?</h2>
+        <p>Accede al panel administrativo para gestionar expedientes, generar reportes y visualizar el dashboard con indicadores.</p>
+        <a href="{{ url_for('login') }}" class="button">Ingresar al panel</a>
+    </div>
+
+    <div class="landing-footer">
+        <strong>Sistema Inteligente de Gestion Documental y Priorizacion de Tramites Municipales</strong><br>
+        Municipalidad Provincial de Yau &copy; {{ now().year if now is defined else '2026' }}
+    </div>
+
+    <button class="theme-toggle" onclick="toggleTheme()" title="Cambiar tema" aria-label="Cambiar tema" style="position:fixed;bottom:20px;right:20px;z-index:999;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:10px 14px;cursor:pointer;box-shadow:var(--shadow-lg);display:flex;align-items:center;gap:6px;color:var(--text);">
+        <span id="themeIcon2">🌙</span>
+        <span style="font-size:12px;font-weight:600;" id="themeLabel2">Oscuro</span>
+    </button>
+
+    <script>
+        function toggleTheme() {
+            var html = document.documentElement;
+            var current = html.getAttribute('data-theme');
+            var next = current === 'dark' ? 'light' : 'dark';
+            html.setAttribute('data-theme', next);
+            localStorage.setItem('theme', next);
+            document.getElementById('themeIcon2').textContent = next === 'dark' ? '☀️' : '🌙';
+            document.getElementById('themeLabel2').textContent = next === 'dark' ? 'Claro' : 'Oscuro';
+        }
+        (function() {
+            var theme = document.documentElement.getAttribute('data-theme');
+            if (document.getElementById('themeIcon2')) {
+                document.getElementById('themeIcon2').textContent = theme === 'dark' ? '☀️' : '🌙';
+                document.getElementById('themeLabel2').textContent = theme === 'dark' ? 'Claro' : 'Oscuro';
+            }
+        })();
+    </script>
+</body>
+</html>

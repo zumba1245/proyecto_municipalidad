@@ -1,0 +1,164 @@
+{% extends "layout.html" %}
+{% block content %}
+
+<section class="card" style="margin-bottom:20px;">
+    <h2>Dashboard</h2>
+    <p>Indicadores generales del sistema de tramites municipales</p>
+</section>
+
+<div class="kpi-grid">
+    <div class="kpi-card">
+        <div class="kpi-label">Total tramites</div>
+        <div class="kpi-value">{{ total }}</div>
+    </div>
+    <div class="kpi-card">
+        <div class="kpi-label">Ciudadanos</div>
+        <div class="kpi-value">{{ total_ciudadanos }}</div>
+    </div>
+    <div class="kpi-card">
+        <div class="kpi-label">Usuarios internos</div>
+        <div class="kpi-value">{{ total_usuarios }}</div>
+    </div>
+    <div class="kpi-card">
+        <div class="kpi-label">Tiempo promedio</div>
+        <div class="kpi-value">{{ '%.1f'|format(tiempo_promedio) if tiempo_promedio else '-' }} <small>dias</small></div>
+    </div>
+    <div class="kpi-card">
+        <div class="kpi-label">Observaciones</div>
+        <div class="kpi-value">{{ total_observados }}</div>
+    </div>
+    <div class="kpi-card">
+        <div class="kpi-label">Satisfaccion</div>
+        <div class="kpi-value">{{ '%.1f'|format(satisfaccion_prom) if satisfaccion_prom else '-' }} <small>/ 5</small></div>
+    </div>
+</div>
+
+<div class="report-grid">
+    <div class="card">
+        <h3>Tramites por riesgo</h3>
+        <canvas id="chartRiesgo" height="200"></canvas>
+    </div>
+    <div class="card">
+        <h3>Tramites por estado</h3>
+        <canvas id="chartEstado" height="200"></canvas>
+    </div>
+    <div class="card">
+        <h3>Tramites por area</h3>
+        <canvas id="chartArea" height="200"></canvas>
+    </div>
+</div>
+
+{% if probs and probs.prom %}
+<section class="card" style="display:flex;gap:32px;flex-wrap:wrap;">
+    <div>
+        <h3 style="margin:0 0 4px;">Probabilidad de retraso (criticos)</h3>
+        <p style="margin:0;color:var(--text-secondary);font-size:13px;">Tramites clasificados como riesgo Alto</p>
+    </div>
+    <div style="display:flex;gap:24px;flex-wrap:wrap;">
+        <div>
+            <span style="font-size:12px;color:var(--text-secondary);">Promedio</span><br>
+            <strong style="font-size:22px;">{{ '%.1f'|format(probs.prom * 100) }}%</strong>
+        </div>
+        <div>
+            <span style="font-size:12px;color:var(--text-secondary);">Minimo</span><br>
+            <strong style="font-size:22px;">{{ '%.1f'|format(probs.min * 100) }}%</strong>
+        </div>
+        <div>
+            <span style="font-size:12px;color:var(--text-secondary);">Maximo</span><br>
+            <strong style="font-size:22px;">{{ '%.1f'|format(probs.max * 100) }}%</strong>
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<section class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;flex-wrap:wrap;gap:8px;">
+        <h2 style="margin:0;">Top tramites criticos</h2>
+        <span class="badge riesgo-alto">Alto riesgo</span>
+    </div>
+    {% if criticos %}
+    <div class="table-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th>Codigo</th>
+                    <th>Ciudadano</th>
+                    <th>Tipo</th>
+                    <th>Area</th>
+                    <th>Prob.</th>
+                    <th>Estado</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for c in criticos %}
+                <tr>
+                    <td><a href="{{ url_for('detalle_tramite', tramite_id=c.id) }}">{{ c.codigo }}</a></td>
+                    <td>{{ c.nombres }}</td>
+                    <td>{{ c.tipo_tramite }}</td>
+                    <td>{{ c.area }}</td>
+                    <td>{{ '%.0f'|format(c.probabilidad * 100) }}%</td>
+                    <td><span class="badge estado-{{ c.estado|lower|replace(' ','-') }}">{{ c.estado }}</span></td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+        <p style="color:var(--text-secondary);">No hay tramites criticos en este momento.</p>
+    {% endif %}
+</section>
+
+<script>
+const COLORS = {
+    alto: '#ea4335', medio: '#fbbc04', bajo: '#34a853',
+    azul: '#1a73e8', verde: '#34a853', ambar: '#fbbc04',
+    rojo: '#ea4335', purpura: '#ab47bc', cyan: '#00acc1',
+    gris: '#5f6368'
+};
+
+// --- Riesgo chart ---
+const riesgoLabels = [{% for r in por_riesgo %}'{{ r.riesgo_retraso }}',{% endfor %}];
+const riesgoData = [{% for r in por_riesgo %}{{ r.total }},{% endfor %}];
+const riesgoColors = riesgoLabels.map(l => l === 'Alto' ? COLORS.rojo : l === 'Medio' ? COLORS.ambar : COLORS.bajo);
+new Chart(document.getElementById('chartRiesgo'), {
+    type: 'doughnut',
+    data: { labels: riesgoLabels, datasets: [{ data: riesgoData, backgroundColor: riesgoColors, borderWidth: 0 }] },
+    options: { responsive: true, plugins: { legend: { position: 'bottom' } } }
+});
+
+// --- Estado chart ---
+const estadoLabels = [{% for e in por_estado %}'{{ e.estado }}',{% endfor %}];
+const estadoData = [{% for e in por_estado %}{{ e.total }},{% endfor %}];
+const estadoPalette = [COLORS.azul, COLORS.verde, COLORS.ambar, COLORS.rojo, COLORS.purpura, COLORS.cyan, COLORS.gris, '#e37400', '#1e293b'];
+new Chart(document.getElementById('chartEstado'), {
+    type: 'bar',
+    data: {
+        labels: estadoLabels,
+        datasets: [{ data: estadoData, backgroundColor: estadoPalette.slice(0, estadoLabels.length), borderRadius: 6 }]
+    },
+    options: {
+        responsive: true,
+        plugins: { legend: { display: false } },
+        scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } }, x: { ticks: { maxRotation: 45 } } }
+    }
+});
+
+// --- Area chart ---
+const areaLabels = [{% for a in por_area %}'{{ a.area[:18] }}',{% endfor %}];
+const areaData = [{% for a in por_area %}{{ a.total }},{% endfor %}];
+const areaPalette = ['#1a73e8','#34a853','#fbbc04','#ea4335','#ab47bc','#00acc1','#e37400','#5f6368'];
+new Chart(document.getElementById('chartArea'), {
+    type: 'bar',
+    data: {
+        labels: areaLabels,
+        datasets: [{ data: areaData, backgroundColor: areaPalette.slice(0, areaLabels.length), borderRadius: 6 }]
+    },
+    options: {
+        responsive: true,
+        indexAxis: 'y',
+        plugins: { legend: { display: false } },
+        scales: { x: { beginAtZero: true, ticks: { stepSize: 1 } } }
+    }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,48 @@
+{% extends "layout.html" %}
+{% block content %}
+<section class="card">
+    <div class="section-header">
+        <div>
+            <h2>Gestion de usuarios</h2>
+            <p>Administre los usuarios del sistema.</p>
+        </div>
+        <a class="button" href="{{ url_for('nuevo_usuario') }}">Nuevo usuario</a>
+    </div>
+
+    <div class="table-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Username</th>
+                    <th>Nombres</th>
+                    <th>Rol</th>
+                    <th>DNI</th>
+                    <th>Activo</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for u in usuarios %}
+                <tr>
+                    <td>{{ u.id }}</td>
+                    <td>{{ u.username }}</td>
+                    <td>{{ u.nombres or '-' }}</td>
+                    <td>{{ u.rol }}</td>
+                    <td>{{ u.dni or '-' }}</td>
+                    <td>{{ 'Si' if u.activo else 'No' }}</td>
+                    <td class="actions">
+                        <a class="button small" href="{{ url_for('editar_usuario', user_id=u.id) }}">Editar</a>
+                        {% if u.id != sesion.user_id %}
+                        <form method="post" action="{{ url_for('eliminar_usuario', user_id=u.id) }}" onsubmit="return confirm('Eliminar usuario?')">
+                            <button class="button small" style="background:var(--danger);">Eliminar</button>
+                        </form>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

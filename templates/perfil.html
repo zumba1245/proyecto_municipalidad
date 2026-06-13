@@ -1,0 +1,29 @@
+{% extends "layout.html" %}
+{% block content %}
+<section class="card" style="max-width:500px;margin:0 auto;">
+    <h2>Mi perfil</h2>
+    <form method="post">
+        <label>Username
+            <input type="text" value="{{ user.username }}" disabled>
+        </label>
+        <label>Rol
+            <input type="text" value="{{ user.rol }}" disabled>
+        </label>
+        <label>Nombres
+            <input type="text" name="nombres" value="{{ user.nombres or '' }}">
+        </label>
+        <label>Telefono
+            <input type="text" name="telefono" value="{{ user.telefono or '' }}">
+        </label>
+        <label>Correo
+            <input type="email" name="correo" value="{{ user.correo or '' }}">
+        </label>
+        <label>Nueva contrasena (dejar vacio para no cambiar)
+            <input type="password" name="password" placeholder="••••••">
+        </label>
+        <div class="actions" style="margin-top:16px;">
+            <button class="button" type="submit">Actualizar</button>
+        </div>
+    </form>
+</section>
+{% endblock %}

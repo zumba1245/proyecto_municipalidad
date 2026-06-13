@@ -1,0 +1,94 @@
+{% extends "layout.html" %}
+{% block content %}
+<section class="card">
+    <div class="section-header">
+        <div>
+            <h2>Reportes de gestion</h2>
+            <p>Indicadores basicos para identificar carga de trabajo, riesgo y estado de expedientes.</p>
+        </div>
+        <a href="{{ url_for('reportes_excel') }}" class="button secondary">Exportar Excel</a>
+        <a href="{{ url_for('reportes_pdf') }}" class="button secondary" target="_blank">Exportar PDF</a>
+    </div>
+    <div class="kpi">
+        <div>
+            <span>Total de tramites</span>
+            <strong>{{ total }}</strong>
+        </div>
+    </div>
+    <div class="report-grid" style="margin-top:16px;">
+        <div class="card kpi">
+            <span>Tiempo promedio atencion</span>
+            <strong>{{ '%.1f'|format(tiempo_promedio) if tiempo_promedio else '-' }} dias</strong>
+        </div>
+        <div class="card kpi">
+            <span>Total observaciones</span>
+            <strong>{{ total_observados }}</strong>
+        </div>
+        <div class="card kpi">
+            <span>Satisfaccion promedio</span>
+            <strong>{{ '%.1f'|format(satisfaccion_prom) if satisfaccion_prom else '-' }}/5</strong>
+        </div>
+    </div>
+</section>
+
+<div class="report-grid">
+    <div class="card">
+        <h3>Tramites por riesgo</h3>
+        <table>
+            {% for r in por_riesgo %}
+            <tr><td>{{ r.riesgo_retraso }}</td><td>{{ r.total }}</td></tr>
+            {% endfor %}
+        </table>
+    </div>
+    <div class="card">
+        <h3>Tramites por estado</h3>
+        <table>
+            {% for e in por_estado %}
+            <tr><td>{{ e.estado }}</td><td>{{ e.total }}</td></tr>
+            {% endfor %}
+        </table>
+    </div>
+    <div class="card">
+        <h3>Tramites por area</h3>
+        <table>
+            {% for a in por_area %}
+            <tr><td>{{ a.area }}</td><td>{{ a.total }}</td></tr>
+            {% endfor %}
+        </table>
+    </div>
+</div>
+
+<section class="card">
+    <h2>Top tramites criticos</h2>
+    {% if criticos %}
+    <div class="table-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th>Codigo</th>
+                    <th>Ciudadano</th>
+                    <th>Tipo</th>
+                    <th>Area</th>
+                    <th>Probabilidad</th>
+                    <th>Estado</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for c in criticos %}
+                <tr>
+                    <td><a href="{{ url_for('detalle_tramite', tramite_id=c.id) }}">{{ c.codigo }}</a></td>
+                    <td>{{ c.nombres }}</td>
+                    <td>{{ c.tipo_tramite }}</td>
+                    <td>{{ c.area }}</td>
+                    <td>{{ '%.2f'|format(c.probabilidad * 100) }}%</td>
+                    <td>{{ c.estado }}</td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+        <p>No hay tramites criticos registrados.</p>
+    {% endif %}
+</section>
+{% endblock %}
